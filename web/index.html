@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bot WA - Calculator & Info</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101827; color: #eef4ff; }
+    body { max-width: 720px; margin: 0 auto; padding: 28px 18px; }
+    main { background: #1b293c; border: 1px solid #344760; border-radius: 16px; padding: 22px; }
+    h1 { margin-top: 0; }
+    .card { margin-top: 18px; padding: 16px; background: #111d2d; border-radius: 12px; }
+    label { display: block; margin-bottom: 8px; font-weight: 650; }
+    input, button { box-sizing: border-box; width: 100%; padding: 12px; border-radius: 8px; font: inherit; }
+    input { border: 1px solid #526782; background: #0c1522; color: inherit; }
+    button { margin-top: 10px; border: 0; background: #31c48d; color: #092018; font-weight: 700; cursor: pointer; }
+    output { display: block; min-height: 1.5em; margin-top: 12px; overflow-wrap: anywhere; }
+    .muted { color: #b7c5d8; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Bot WhatsApp</h1>
+    <p class="muted">GUI kalkulator dan informasi bot. Halaman ini tidak melakukan refresh otomatis.</p>
+    <section class="card" aria-labelledby="calc-title">
+      <h2 id="calc-title">Calculator</h2>
+      <form id="calculator">
+        <label for="expression">Ekspresi matematika</label>
+        <input id="expression" name="expression" inputmode="decimal" maxlength="100" placeholder="Contoh: (12 + 5) * 3" required>
+        <button type="submit">Hitung</button>
+      </form>
+      <output id="result" aria-live="polite"></output>
+    </section>
+    <section class="card">
+      <h2>Info</h2>
+      <p>Perintah WhatsApp: <code>.info</code>, <code>.calculator</code>, dan <code>.download &lt;tautan&gt;</code>.</p>
+      <p class="muted">Unduh hanya konten yang Anda miliki atau berizin. Tautan privat, konten berbayar, dan proteksi akses tidak didukung.</p>
+    </section>
+  </main>
+  <script>
+    document.querySelector("#calculator").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const output = document.querySelector("#result");
+      output.textContent = "Menghitung…";
+      try {
+        const response = await fetch("/api/calculate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ expression: document.querySelector("#expression").value })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Perhitungan gagal.");
+        output.textContent = `Hasil: ${data.result}`;
+      } catch (error) {
+        output.textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>
